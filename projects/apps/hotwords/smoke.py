@@ -16,15 +16,23 @@ def check(page, url, offline):
     else:
         page.goto(url)
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
-    assert page.locator("article").count() == 331
+    assert page.locator("article").count() == 333
     assert page.evaluate("""new Set(words.map(w=>w.name)).size===words.length &&
         words.every(w=>w.py && w.year && w.sense && w.usage && w.topic && w.sentence)""")
-    assert page.evaluate("""archive.length===316 && additions.length===72 &&
+    assert page.evaluate("""archive.length===318 && additions.length===72 &&
         additions.every(w=>lookup.has(w.name)) && archive.filter(w=>w.supplement).length===57 &&
-        new Set(archive.map(w=>w.id)).size===316 &&
-        new Set(archive.flatMap(w=>w.refs.map(r=>r[1]))).size===287 &&
+        new Set(archive.map(w=>w.id)).size===318 &&
+        new Set(archive.flatMap(w=>w.refs.map(r=>r[1]))).size===295 &&
         archive.every(w=>w.origin && w.explanation && w.note && w.refs.length &&
           w.refs.every(r=>r[1].startsWith('https://')))""")
+    for query, expected in (
+        ("djg", "大结果／拿大结果"),
+        ("拿大结果", "大结果／拿大结果"),
+        ("jia jun peng", "贾君鹏，你妈妈喊你回家吃饭／贾君鹏"),
+        ("W318", "贾君鹏，你妈妈喊你回家吃饭／贾君鹏"),
+    ):
+        page.fill("#query", query)
+        assert page.locator(".word").all_text_contents() == [expected]
     for text in ("显眼包", "xian yan bao", "XYB", "ＸＹＢ", "显眼宝"):
         page.fill("#query", text)
         assert page.locator(".word").first.inner_text() == "显眼包"
@@ -71,9 +79,9 @@ def check(page, url, offline):
     page.fill("#query", "abc123")
     assert page.is_visible("#reset") and page.is_disabled("#random")
     page.click("#clearFilters")
-    assert page.locator("article").count() == 331
+    assert page.locator("article").count() == 333
     page.select_option("#year", "2026")
-    assert page.locator("article").count() == 11
+    assert page.locator("article").count() == 12
     page.click("#clearFilters")
     page.fill("#query", "蓬松的头发")
     assert "淡黄的长裙" in page.locator(".word").first.inner_text()
