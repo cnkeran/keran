@@ -77,8 +77,21 @@ def check(page, url, offline):
     page.click("#clearFilters")
     page.fill("#query", "蓬松的头发")
     assert "淡黄的长裙" in page.locator(".word").first.inner_text()
+    page.click("nav button:first-child")
+    assert not page.is_checked("#fullText")
+    page.fill("#query", "给力")
+    assert page.locator(".word").all_text_contents() == ["给力／不给力"]
+    page.click(".open")
+    assert page.locator("#related button").all_text_contents() == ["奥利给"]
+    page.click("#close")
+    page.check("#fullText")
+    assert page.locator(".word").all_text_contents() == ["给力／不给力", "奥利给"]
+    page.fill("#query", "登顶微博热词榜")
+    assert page.locator("article").count() == 0
     page.fill("#query", "民间中文配音")
     assert "给力／不给力" in page.locator(".word").all_text_contents()
+    page.uncheck("#fullText")
+    assert page.locator("article").count() == 0
     page.fill("#query", "W147")
     page.locator(".open").first.click()
     assert page.inner_text("#title") == "退！退！退！"

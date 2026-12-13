@@ -118,6 +118,10 @@ dialog h2{font-size:clamp(23px,4vw,32px)}
 article,.open,.word{min-width:0;overflow-wrap:anywhere}
 .word{line-height:1.4}
 @media(max-width:400px){dialog .split{top:-18px}}
+.scope{display:inline-flex;gap:6px;align-items:center;margin-left:auto;cursor:pointer;color:var(--ink)}
+.scope input{width:16px;height:16px;accent-color:var(--hot);margin:0}
+.scope input:focus-visible{outline:2px solid #317fcb}
+@media(max-width:420px){.scope{margin-left:0}}
 </style>
 <header>
 <div class="brand"><svg viewBox="0 0 42 38" aria-hidden="true"><path d="M2 32V6Q2 2 6 2H17L22 7H36Q40 7 40 11V32Q40 36 36 36H6Q2 36 2 32Z" fill="#f65428" stroke="#212321" stroke-width="2"/><path d="M13 16v5m13-5v5M13 25q6 7 14 0" fill="none" stroke="#212321" stroke-width="3"/></svg>网络热词档案馆</div>
@@ -129,8 +133,9 @@ article,.open,.word{min-width:0;overflow-wrap:anywhere}
 <div class="kicker code">INTERNET SLANG ARCHIVE</div>
 <h1>这届网友<em>在说啥？</em></h1>
 <p>查查今天没看懂的梗，翻翻当年挂在嘴边的话。</p>
-<form role="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" aria-label="搜索热词" placeholder="搜热词、拼音、人物或出处" id="query"><button>搜索</button></form>
-<div class="suggest">试试搜<div id="examples" class="suggest"></div></div>
+<form role="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" aria-label="搜索热词" placeholder="搜热词、别名或拼音" id="query"><button>搜索</button></form>
+<div class="suggest">试试搜<div id="examples" class="suggest"></div>
+<label class="scope"><input type="checkbox" id="fullText" autocomplete="off">同时搜索正文</label></div>
 </div>
 <svg class="art" viewBox="0 0 460 320" role="img" aria-label="复古电脑里跳出一张笑脸和聊天气泡">
 <defs><pattern id="dots" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.2" fill="#aca99b"/></pattern></defs>
@@ -180,7 +185,7 @@ article,.open,.word{min-width:0;overflow-wrap:anywhere}
 <h3>出处补充</h3><p id="note"></p>
 <h3>查看资料</h3><div id="refs"></div>
 </section>
-<details id="extra"><summary>换个说法，再看个例子</summary><div id="supplement"></div></details><h3>顺便看看</h3><div id="related"></div><button class="primary" id="save"></button><button id="copy">复制词条</button><span id="copied" role="status"></span></dialog>
+<details id="extra"><summary>换个说法，再看个例子</summary><div id="supplement"></div></details><h3 id="relatedTitle">顺便看看</h3><div id="related"></div><button class="primary" id="save"></button><button id="copy">复制词条</button><span id="copied" role="status"></span></dialog>
 <script type="application/json" id="archive">
 [
 {"id":"W001","name":"给力／不给力","year":2010,"py":"gei li bu gei li","topic":"情绪","sense":"够劲、有效、令人满意；“不给力”表示效果不佳。","origin":"方言中已有相关表达。2010年《搞笑漫画日和》的民间中文配音把“不给力”带入网络传播，世界杯讨论又扩大了使用范围；此后登上主流报纸标题。","explanation":"它好用在既能评价结果，也能评价人：速度快、办事靠谱、表现出色，都能说给力。否定式“不给力”比直接说差劲更像朋友间吐槽，因此容易离开原配音场景，变成日常口头禅。","usage":"后来成为普通口语，如“这次优惠很给力”。","sentence":"同事提前解决了难题：“这次太给力了！”网速忽快忽慢：“关键时候又不给力。”","note":"归在大规模流行的年份，不等于2010年才有这个词。","refs":[["S001 · 南方都市报：2010网络流行语盘点","https://tech.sina.com.cn/i/2010-12-08/08174957006.shtml"]],"legacy":"给力"},
@@ -617,6 +622,7 @@ years.forEach(y=>$('year').add(new Option(y+' 年',y)));
 new Set(words.map(w=>w.topic)).forEach(t=>$('topic').add(new Option(t,t)));
 function reset(next=0,query='') {
   mode = next;
+  $('fullText').checked = false;
   $('query').value = query;
   $('year').value = $('topic').value = '';
   render();
@@ -665,6 +671,7 @@ $('file').onchange = async e=>{
 function updateSave() {
   $('save').textContent = saved.has(keyOf(current)) ? '★ 已收藏 · 取消' : '☆ 加入收藏';
 }
+const relatedTerms = new Map([['W001',['W121']], ['W121',['W001']]]);
 function show(w) {
   current = w;
   $('copied').textContent = '';
@@ -698,9 +705,12 @@ function show(w) {
   $('title').textContent = w.name;
   for (const field of ['sense','sentence','usage']) $(field).textContent = w[field];
   $('related').replaceChildren();
-  words.filter(x=>x!==w && w.topic===x.topic)
-    .sort((a,b)=>Math.abs(w.year-a.year)-Math.abs(w.year-b.year)).slice(0,3)
-    .forEach(x=>button($('related'),x.name,()=>show(x)));
+  const related = relatedTerms.get(w.id);
+  $('relatedTitle').textContent = related ? '相关热词' : '顺便看看';
+  const suggestions = related ? related.map(id=>lookup.get(id)) :
+    words.filter(x=>x!==w && w.topic===x.topic)
+      .sort((a,b)=>Math.abs(w.year-a.year)-Math.abs(w.year-b.year)).slice(0,3);
+  suggestions.forEach(x=>button($('related'),x.name,()=>show(x)));
   updateSave();
   if(!dialog.open) dialog.showModal();
   dialog.scrollTop = 0;
@@ -762,11 +772,13 @@ for(const w of words) {
   const variants = w.name.split('／');
   w.keys = [w.name,...variants,keyOf(w),w.id,...py,...py.map(p=>p.split(' ').map(x=>x[0]).join('')),
     ...(aliases[keyOf(w)] || [])].filter(Boolean).map(normalize);
-  w.body = [w.year,w.sense,w.sentence,w.usage,w.origin,w.explanation,w.note,
-    ...(w.refs || []).map(ref=>ref[0]),w.supplement?.sentence,w.supplement?.sense,w.supplement?.usage]
+  w.body = [w.sense,w.sentence,w.usage,w.origin,w.explanation,w.note,
+    w.supplement?.sentence,w.supplement?.sense,w.supplement?.usage]
     .filter(Boolean).map(x=>normalize(String(x)));
 }
 function render() {
+  const includeBody = $('fullText').checked;
+  $('query').placeholder = includeBody ? '搜热词、人物或出处' : '搜热词、别名或拼音';
   const q = normalize($('query').value);
   nav.forEach((el,i)=>el.setAttribute('aria-pressed',i===mode));
   const score = new Map();
@@ -775,12 +787,12 @@ function render() {
     if ($('year').value && w.year!==Number($('year').value)) return false;
     if ($('topic').value && w.topic!==$('topic').value) return false;
     const rank = !q || w.keys.includes(q) ? 0 : w.keys.some(k=>k.includes(q)) ? 1 :
-      w.body.some(s=>s.includes(q)) ? 2 : 3;
+      includeBody && w.body.some(s=>s.includes(q)) ? 2 : 3;
     score.set(w,rank);
     return rank < 3;
   });
   matches.sort((a,b)=>score.get(a)-score.get(b));
-  $('clearFilters').hidden = !(q || $('year').value || $('topic').value);
+  $('clearFilters').hidden = !(q || includeBody || $('year').value || $('topic').value);
   $('backup').hidden = mode!==2;
   $('export').disabled = !saved.size;
   $('random').disabled = !matches.length;
@@ -804,7 +816,7 @@ function render() {
     }
   } else grid(matches);
 }
-$('query').oninput = $('year').onchange = $('topic').onchange = render;
+$('query').oninput = $('fullText').onchange = $('year').onchange = $('topic').onchange = render;
 document.querySelector('form').onsubmit = e=>{
   e.preventDefault();
   render();
