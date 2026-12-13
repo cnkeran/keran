@@ -12,6 +12,10 @@
 | [研究与内容](projects/research/) | 调研报告、指南、内容创作 | [查看](https://github.com/cnkeran/AAA/issues?q=is%3Aopen+label%3Aarea%3Aresearch) |
 | [共享资源](shared/) | 跨项目模板、组件和工具 | [查看](https://github.com/cnkeran/AAA/issues?q=is%3Aopen+label%3Aarea%3Ashared) |
 
+## 已有项目
+
+[网络热词档案馆](projects/apps/hotwords/) · [下载单文件网页版](https://github.com/cnkeran/AAA/releases/download/hotwords-v1.0.0/hotwords.html)
+
 ## 从任务到交付
 
 1. 在对话中说明目标、输入和验收要求。需要长期跟踪的公开任务可使用 GitHub Issue，添加一个 `area:*` 标签。紧急任务加 `priority:high`，受阻时加 `status:blocked` 并记录解除条件。

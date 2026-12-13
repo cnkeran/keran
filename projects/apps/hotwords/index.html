@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>网络热词档案馆 · 查热词，读懂网络用语</title>
+<style>
+*{box-sizing:border-box}
+:root{--paper:#f8f6ee;--ink:#212321;--hot:#f65428;--line:#d5d4cb}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 system-ui,"Microsoft YaHei",sans-serif}
+button,input,select{font:inherit;color:inherit}
+button,select{cursor:pointer;border:none;background:none}
+button{padding:0}
+button:hover{color:#bc3913}
+:focus-visible{outline:3px solid #317fcb;outline-offset:3px}
+main,header,footer{max-width:1192px;width:91%;margin:auto}
+header,nav,.bar,.split,.filters,form,.brand{display:flex;align-items:center;gap:16px}
+header,.split,.bar{justify-content:space-between}
+header{padding:21px 0;border-bottom:1.5px solid}
+.brand{font-size:20px;font-weight:900;gap:10px;letter-spacing:.5px}
+.brand svg{width:37px}
+nav{gap:30px;font-size:15px}
+nav button{padding:6px 0;border-bottom:3px solid transparent}
+nav button[aria-pressed=true]{border-color:var(--hot);font-weight:800}
+.hero{display:grid;grid-template-columns:1.36fr 1fr;align-items:center;gap:3%;padding:40px 0}
+.code{font:bold 12px/1.5 monospace;letter-spacing:1.7px}
+.kicker{display:flex;align-items:center;gap:10px}
+.kicker:before{content:"";width:10px;height:10px;background:var(--hot);border-radius:50%}
+h1{font-size:clamp(36px,4.5vw,63px);line-height:1.2;letter-spacing:-.04em;margin:14px 0 12px;font-weight:950}
+em{color:var(--hot);font-style:normal}
+p{color:#585953;margin:8px 0}
+form{background:white;border:2px solid;border-radius:12px;padding:7px 8px 7px 18px;margin:26px 0 14px;box-shadow:3px 4px var(--ink);gap:10px}
+form svg{width:22px;flex:none}
+input{border:none;background:none;width:100%;min-width:0;outline:none}
+input:focus-visible{outline:none}
+form:focus-within{box-shadow:3px 4px var(--hot)}
+form button,.primary{background:var(--ink);color:white;padding:10px 23px;border-radius:7px;white-space:nowrap;font-weight:700}
+form button:hover,.primary:hover{background:#41423e;color:white}
+.suggest{display:flex;align-items:center;gap:14px;font-size:14px;color:#686962;flex-wrap:wrap}
+.suggest button{text-decoration:underline;text-underline-offset:4px;color:#333}
+.art{width:100%;max-height:315px}
+.bar{border-top:1.5px solid;padding:24px 0 20px;flex-wrap:wrap;gap:12px}
+h2,h3{margin:0;line-height:1.4}
+h2{font-size:26px}
+small{font-size:13px;color:#676963;font-weight:400}
+.filters{gap:10px}
+.filters>*{font-size:14px;border-radius:8px;background:#fffefa;border:1px solid #bebeb6;padding:8px 13px}
+#random{background:#ffdc76;border-color:var(--ink);font-weight:700}
+#random:disabled{opacity:.5;cursor:default}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+article{position:relative;background:#fffefa;border:1px solid var(--line);border-radius:14px;transition:.18s}
+article:hover{border-color:var(--ink);box-shadow:3px 4px var(--ink);transform:translateY(-2px)}
+.open{text-align:left;padding:22px;width:100%;height:100%;display:flex;flex-direction:column;align-items:stretch;gap:11px}
+.open:hover{color:inherit}
+.tag{font:bold 13px/1.55 monospace;display:inline-block;padding:2px 9px;background:#ffe1cf;border-radius:5px;letter-spacing:1px}
+article:nth-child(3n+2) .tag{background:#e5e1ff}
+article:nth-child(3n) .tag{background:#cfead8}
+.word{font-size:25px;font-weight:850}
+.star{position:absolute;right:14px;top:13px;font-size:24px;width:42px;height:42px;color:#64655f}
+.star[aria-pressed=true]{color:#bf4512}
+.meaning{font-size:15px;color:#585953}
+.details{margin-top:auto;padding-top:12px;border-top:1px dashed var(--line);font-size:13px}
+.details b{font-size:18px}
+.year{margin:16px 0;border-left:5px solid var(--hot);padding-left:12px}
+footer{padding:30px 0;font-size:13px;color:#64655f}
+dialog{background:var(--paper);border:1.5px solid;border-radius:18px;color:inherit;padding:28px;width:min(92%,530px);box-shadow:5px 6px var(--ink)}
+dialog::backdrop{background:#15150fb0}
+dialog h2{font-size:34px;margin:14px 0 6px}
+dialog h3{font-size:14px;margin-top:22px}
+#close{font-size:27px;width:40px}
+#related{display:flex;gap:14px;flex-wrap:wrap;margin:8px 0 22px;text-decoration:underline}
+#reset{text-decoration:underline}
+@media(max-width:880px){
+.grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.hero{grid-template-columns:1.45fr 1fr}
+nav{gap:16px}
+}
+@media(max-width:700px){
+header{display:block;padding:16px 0 7px}
+nav{margin-top:10px;justify-content:space-between}
+.hero{display:block;padding:27px 0;position:relative}
+.art{position:absolute;right:0;top:14px;width:23%;z-index:-1}
+h1{font-size:clamp(24px,7.1vw,39px);margin:22px 0 16px}
+.hero p,.suggest{font-size:13px}
+form{padding:6px 6px 6px 10px;margin:19px 0 13px;gap:6px}
+form button{padding:9px 14px}
+.grid{grid-template-columns:1fr;gap:14px}
+.filters{width:100%}
+.filters>*{flex:1;padding:8px 5px}
+.bar{padding:19px 0 15px}
+.open{padding:18px}
+}
+
+#top{float:right;text-decoration:underline}
+#notice{color:#923109;margin-bottom:12px;font-size:14px}
+#notice:empty{display:none}
+#backup{margin-bottom:18px}
+#backup button,#clearFilters,#copy{font-size:14px;text-decoration:underline;text-underline-offset:4px;margin-right:16px}
+#backup button:disabled{opacity:.45;cursor:default}
+#copy{margin-left:20px}
+#copied{display:block;font-size:14px;margin-top:10px}
+#related{max-width:100%}
+.word{padding-right:18px}
+dialog{max-height:88dvh;overflow:auto}
+body:has(dialog[open]){overflow:hidden}
+#clearFilters{margin-bottom:16px}
+@media(max-width:400px){.filters>*{font-size:13px}.art{width:21%}.kicker{font-size:10px}.code{letter-spacing:1px}dialog{padding:18px}}
+</style>
+<header>
+<div class="brand"><svg viewBox="0 0 42 38" aria-hidden="true"><path d="M2 32V6Q2 2 6 2H17L22 7H36Q40 7 40 11V32Q40 36 36 36H6Q2 36 2 32Z" fill="#f65428" stroke="#212321" stroke-width="2"/><path d="M13 16v5m13-5v5M13 25q6 7 14 0" fill="none" stroke="#212321" stroke-width="3"/></svg>网络热词档案馆</div>
+<nav aria-label="浏览方式"><button aria-pressed="true">全部热词</button><button aria-pressed="false">时光机</button><button aria-pressed="false">我的收藏</button></nav>
+</header>
+<main>
+<section class="hero">
+<div>
+<div class="kicker code">INTERNET SLANG ARCHIVE</div>
+<h1>这届网友<em>在说啥？</em></h1>
+<p>查一句没听懂的梗，翻一翻那些年刷过的屏。</p>
+<form role="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" aria-label="搜索热词" placeholder="输入热词、拼音或首字母" id="query"><button>搜索</button></form>
+<div class="suggest">试试搜<div id="examples" class="suggest"></div></div>
+</div>
+<svg class="art" viewBox="0 0 460 320" role="img" aria-label="复古电脑里跳出一张笑脸和聊天气泡">
+<defs><pattern id="dots" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.2" fill="#aca99b"/></pattern></defs>
+<ellipse cx="237" cy="167" rx="212" ry="144" fill="url(#dots)"/>
+<g stroke="#212321" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+<path fill="#212321" d="M64 265Q166 245 394 251Q465 267 359 284L148 306Z"/>
+<g transform="rotate(-6 240 156)">
+<path fill="#aaa797" d="M120 42L324 42L367 68V216L334 232H121Z"/>
+<rect x="100" y="41" width="236" height="191" rx="19" fill="#ede7d6"/>
+<rect x="118" y="58" width="199" height="144" rx="19" fill="#b4b09f"/>
+<rect x="126" y="66" width="187" height="132" rx="16" fill="#242827"/>
+<path d="M351 102v48m8-41v42M124 216h32m115 0h18"/>
+<circle cx="307" cy="216" r="5" fill="#fa5726"/>
+<path d="M174 232L164 247H299L287 232Z" fill="#aaa797"/>
+<path d="M110 246H322L358 271V282H92V270Z" fill="#ebe7da"/>
+<path d="M93 270H355M124 254H312M113 262H147m12 0h104m12 0h52"/>
+<g fill="#ff693b" stroke="none"><path d="M184 88h15v30h-15zm54 0h15v30h-15zm-74 48h14v13h13v10h54v-10h13v-13h14v17h-10v11h-13v10h-62v-10h-13v-11h-10z"/></g>
+</g>
+<path d="M28 62Q28 49 41 49H130Q145 49 145 64V109Q145 121 131 121H108L91 142L89 121H41Q28 121 28 106Z" fill="#ffda60"/>
+<path d="M55 84h1m27 0h1m27 0h1" stroke-width="11"/>
+<path fill="#ff602d" d="M362 15L371 43L401 51L371 59L362 88L353 59L324 51L353 43Z"/>
+<path fill="#fff" d="M314 154L393 195L361 201L380 235L359 246L340 212L319 235Z"/>
+<path d="M47 172v41m-20-20h40M422 105v30m-15-15h30" stroke-width="5"/>
+</g></svg>
+</section>
+<section id="results">
+<div class="bar"><div class="split"><h2 id="heading"></h2><small id="count" aria-live="polite"></small></div>
+<div class="filters"><select id="year" aria-label="按年份筛选"><option value="">全部年份</option></select><select id="topic" aria-label="按主题筛选"><option value="">全部主题</option></select><button id="random">⤨ 随机一词</button></div></div>
+<div hidden id="backup">
+  <small>收藏保存在当前浏览器。换设备或移动网页文件前，建议先导出。</small>
+  <div><button id="export">导出收藏</button><button id="import">导入收藏</button></div>
+  <input type="file" hidden id="file" accept=".json,application/json">
+</div>
+<div role="status" id="notice"></div>
+<button id="clearFilters" hidden>清除搜索和筛选 ×</button><div id="content"></div>
+</section>
+</main>
+<footer>独立整理 · 年份为流行时期参考，并非最早出处。例句为编写示范。<button id="top">回到顶部 ↑</button></footer>
+<dialog aria-labelledby="title"><div class="split"><span id="meta" class="tag"></span><button id="close" aria-label="关闭">×</button></div>
+<h2 id="title"></h2><p id="sense"></p><h3>怎么用</h3><p id="sentence"></p><h3>语境提示</h3><p id="usage"></p><h3>顺便看看</h3><div id="related"></div><button class="primary" id="save"></button><button id="copy">复制词条</button><span id="copied" role="status"></span></dialog>
+<script>
+// 年份表示流行时期参考，不代表首次出现时间。
+const words = [
+  ["班味", "ban wei", 2024, "职场", "上班留下的那股疲惫和紧绷感。", "放了三天假，身上的班味终于淡了。", "多用来自嘲，直接评价同事容易冒犯。"],
+  ["显眼包", "xian yan bao", 2023, "社交", "一群人里特别抢镜、总能引起注意的人。", "合照里只有他在倒立，真是个显眼包。", "熟人间可以是夸赞或打趣，也可能带有讽刺。"],
+  ["松弛感", "song chi gan", 2024, "生活", "遇到变化仍然从容自在的状态。", "错过火车还能悠闲地喝杯茶，这就是松弛感吧。", "用来形容人或氛围时，多带欣赏的语气。"],
+  ["搭子", "da zi", 2023, "社交", "因为一项共同活动而结伴的人。", "想找一个周末去逛博物馆的搭子。", "常和活动连用，如饭搭子、球搭子。"],
+  ["栓Q", "shuan q", 2022, "情绪", "借英语 thank you 的读音，表达无奈或无语。", "刚洗完车就下雨，我真的栓Q。", "带有反讽意味，正式致谢时不适用。"],
+  ["精神内耗", "jing shen nei hao", 2022, "情绪", "反复纠结、担忧而消耗精力的状态。", "一条消息改了半小时，快停止精神内耗吧。", "属于日常描述，不能据此判断心理健康状况。"],
+  ["打工人", "da gong ren", 2020, "职场", "工作的人对自己的戏称，带点辛苦，也带点自我鼓励。", "早安，打工人！今天也要好好吃早餐。", "常用于同事之间互相打气。"],
+  ["凡尔赛", "fan er sai", 2020, "社交", "用抱怨或谦虚的语气，不经意地炫耀。", "他说家太大扫地好累，朋友笑他又在凡尔赛。", "在网络语境中指一种表达方式，也可指法国地名。"],
+  ["重要的事情说三遍", "zhong yao de shi qing shuo san bian", 2015, "社交", "靠重复三次来强调一句话。", "周五交稿，周五交稿，周五交稿！重要的事情说三遍。", "适合轻松的提醒，正式通知里直接写清时间更好。"],
+  ["世界那么大", "shi jie na me da", 2015, "生活", "表达想跳出日常、去外面走走的心情。", "世界那么大，我想去看看。", "常用在旅行和人生选择的话题里。"],
+  ["给力", "gei li", 2010, "情绪", "形容事情办得漂亮，或某人特别靠谱。", "这么快就解决了，太给力了！", "口语里常用于夸奖，反过来也可以说不给力。"],
+  ["神马都是浮云", "shen ma dou shi fu yun", 2010, "生活", "把“什么”谐音写成“神马”，劝自己看淡许多事。", "睡个好觉最要紧，其他神马都是浮云。", "适合自我调侃，用来安慰别人可能显得敷衍。"],
+  ["活人感", "huo ren gan", 2025, "社交", "说话做事有真实的小细节，能让人感到屏幕背后是个具体的人。", "这段花絮没剪掉口误，反而很有活人感。", "常用来夸自然、不刻意的表达。"],
+  ["情绪价值", "qing xu jia zhi", 2025, "社交", "一段互动给人带来的理解、安慰或快乐。", "我刚说跑了两公里，他就给我做了张奖状，情绪价值拉满。", "多用于描述陪伴和回应，别把它当成别人的义务。"],
+  ["预制人", "yu zhi ren", 2025, "生活", "调侃生活像预先安排好的流程，连兴趣和表达都很相似。", "每天同一趟车、同一份早餐，我快成预制人了。", "借用预制菜的说法，自嘲比评价他人更合适。"],
+  ["赛博对账", "sai bo dui zhang", 2025, "社交", "网友跨地区对照生活中的价格、收入或日常经验。", "大家晒出超市小票，开始赛博对账。", "比较数字时也要看地区、单位、税费和时间。"],
+  ["硬控", "ying kong", 2024, "娱乐", "某个画面或声音太吸引人，一下子让人挪不开眼。", "这段小猫打哈欠的视频硬控我三十秒。", "借自游戏里的强制控制效果。"],
+  ["偷感", "tou gan", 2024, "情绪", "做正常的事情却怕被看见，动作显得偷偷摸摸。", "在公园拍照，一有人路过就收起手机，我的偷感太重。", "通常在自嘲拘谨，和偷东西无关。"],
+  ["水灵灵", "shui ling ling", 2024, "社交", "形容某件事就这么鲜活、出人意料地发生了。", "我就这样水灵灵地坐到了第一排。", "常出现在“就这么水灵灵地……”的句式里。"],
+  ["city不city", "city bu city", 2024, "生活", "中英混用地问一件事有没有都市感、时髦不时髦。", "坐在江边吹风喝咖啡，city不city？", "常见于旅行和城市体验的玩笑。"],
+  ["多巴胺穿搭", "duo ba an chuan da", 2023, "生活", "用明快色彩搭配出让人心情愉快的造型。", "橘色外套配天蓝色包，今天走多巴胺穿搭路线。", "流行的审美标签，没有医学含义。"],
+  ["特种兵式旅游", "te zhong bing shi lv you", 2023, "生活", "把大量景点和活动排进很短的旅程。", "周六连逛四家博物馆，真是特种兵式旅游。", "强调行程密集，出行时记得留出休息时间。"],
+  ["情绪稳定", "qing xu wen ding", 2023, "情绪", "遇到意外还保持平和，有时也用来反差调侃。", "奶茶洒了，他先拍照再拿抹布，真是情绪稳定。", "看语气判断是赞赏还是玩笑。"],
+  ["主打一个", "zhu da yi ge", 2023, "社交", "用一句简短的话突出最明显的特点。", "带了三本书一本没看，主打一个陪伴。", "前后形成反差时更幽默。"],
+  ["电子榨菜", "dian zi zha cai", 2022, "娱乐", "吃饭时用来下饭的视频、节目或读物。", "这部老剧是我百看不厌的电子榨菜。", "多指轻松熟悉、随时可以打开的内容。"],
+  ["大冤种", "da yuan zhong", 2022, "情绪", "吃了亏还很无奈的人。", "昨天刚下单今天就降价，我是大冤种。", "熟人间可互相打趣，直接叫别人可能冒犯。"],
+  ["嘴替", "zui ti", 2022, "社交", "恰好说出自己心里话的人。", "你把我想说的都写出来了，简直是我的嘴替。", "常在评论区用来表示赞同。"],
+  ["退退退", "tui tui tui", 2022, "情绪", "用连续三个退字表达希望麻烦赶快离开。", "周末加班，退退退！", "带有夸张的表演感，适合轻松场合。"],
+  ["破防", "po fang", 2021, "情绪", "原本撑得住的情绪一下被触动。", "看到毕业视频最后一幕我破防了。", "既可以是感动，也可以是难堪或生气。"],
+  ["躺平", "tang ping", 2021, "生活", "主动降低欲望或暂时退出高压竞争。", "连续忙了两周，今天只想躺平。", "既可能是玩笑，也可能表达疲惫。"],
+  ["YYDS", "yong yuan de shen", 2021, "娱乐", "“永远的神”的拼音首字母，用来表达强烈赞美。", "这碗牛肉面，YYDS！", "常见于粉丝讨论和夸张的日常夸赞。"],
+  ["绝绝子", "jue jue zi", 2021, "社交", "夸一件事好到极致，也可以反过来吐槽。", "这个日落的颜色真是绝绝子。", "要结合上下文分辨赞美和反话。"],
+  ["社牛", "she niu", 2021, "社交", "在陌生人面前也很放得开、敢主动交流的人。", "刚坐下就和全桌聊熟了，果然是社牛。", "是“社交牛人”等说法的简称。"],
+  ["内卷", "nei juan", 2020, "职场", "大家持续加码竞争，得到的好处却没有跟着增加。", "汇报从三页卷到三十页，这也太内卷了。", "网络用法侧重低效竞争，和学术概念有差别。"],
+  ["干饭人", "gan fan ren", 2020, "生活", "对吃饭特别积极、认真享受美食的人。", "午餐铃还没响，干饭人已经拿好了筷子。", "常用作轻松的自称。"],
+  ["爷青回", "ye qing hui", 2020, "娱乐", "“爷的青春回来了”的缩写，表示重遇青春记忆的兴奋。", "前奏一响，爷青回！", "多用于老作品、老朋友或熟悉的场景。"],
+  ["柠檬精", "ning meng jing", 2019, "情绪", "看到别人拥有自己想要的东西，羡慕得有点酸。", "看完你的海岛照片，我变成柠檬精了。", "常用来自嘲，也可以说“我酸了”。"],
+  ["上头", "shang tou", 2019, "娱乐", "一时间特别着迷，忍不住继续投入。", "这个解谜游戏太上头了，一玩就是一晚上。", "有时也指一时冲动，要看前后语境。"],
+  ["我太难了", "wo tai nan le", 2019, "情绪", "用夸张的语气感叹事情不顺。", "出门就下雨，伞还坏了，我太难了。", "多为自我调侃，别人认真求助时应认真回应。"],
+  ["真香", "zhen xiang", 2018, "社交", "之前还坚决拒绝，尝试之后却非常喜欢。", "说好不买，试穿以后只能说真香。", "笑点在于态度前后反转。"],
+  ["锦鲤", "jin li", 2018, "生活", "好运的象征，也用来称呼运气特别好的人。", "抽奖又中了，你是我们组的锦鲤吧！", "转发锦鲤表达愿望，不能改变中奖概率。"],
+  ["佛系", "fo xi", 2018, "生活", "对得失比较看得开，随缘、不强求。", "我追剧比较佛系，有空才看一集。", "网络语境里描述心态，与宗教信仰没有必然联系。"],
+  ["扎心了", "zha xin le", 2017, "情绪", "一句话刚好戳到痛处，让人又好笑又难受。", "刚说要早睡，手机就推送熬夜统计，扎心了。", "有时用“扎心了，老铁”拉近距离。"],
+  ["戏精", "xi jing", 2017, "娱乐", "言语动作夸张、很会给自己加戏的人。", "我家猫一看见空饭盆就开始表演，真是个戏精。", "既能表示喜爱，也可能暗含批评。"],
+  ["尬聊", "ga liao", 2017, "社交", "缺少共同话题却还在勉强聊天。", "从天气聊到电梯速度，我们都在尬聊。", "说的是聊天状态，不一定是谁的错。"],
+  ["蓝瘦香菇", "lan shou xiang gu", 2016, "情绪", "用近似读音写出“难受，想哭”。", "刚写完的文档没保存，蓝瘦香菇。", "适合自嘲，避免用来嘲笑他人口音。"],
+  ["老司机", "lao si ji", 2016, "生活", "对某件事很熟悉、经验丰富的人。", "这条徒步路线你走了五次，老司机带带我。", "有时带有其他暗示，正式场合可说行家。"],
+  ["吃瓜群众", "chi gua qun zhong", 2016, "社交", "围观一件热闹事、暂不参与争论的人。", "我刚进群，还只是个吃瓜群众。", "围观也要注意隐私，不传播没有证据的消息。"],
+  ["然并卵", "ran bing luan", 2015, "社交", "一句带粗俗意味的缩写，表示做了也没什么用。", "带了充电线却忘了充电头，然并卵。", "正式场合可换成“无济于事”。"],
+  ["吓死宝宝了", "xia si bao bao le", 2015, "情绪", "以撒娇的口气形容自己受到惊吓。", "闹钟突然响了，吓死宝宝了。", "这里的宝宝指说话的人自己。"],
+  ["也是醉了", "ye shi zui le", 2014, "情绪", "遇到让人无语的事，只好感叹一句。", "排了半天才发现排错队，我也是醉了。", "这里通常没有喝酒的意思。"],
+  ["有钱任性", "you qian ren xing", 2014, "生活", "调侃有经济条件就能随心选择。", "为了吃顿早茶飞一趟，有钱任性啊。", "容易听出酸意，注意关系远近。"],
+  ["萌萌哒", "meng meng da", 2014, "社交", "用软萌语气说非常可爱。", "小狗穿了件雨衣，萌萌哒。", "更常用于轻松聊天和图片描述。"],
+  ["不明觉厉", "bu ming jue li", 2013, "社交", "虽然没听懂，但感觉对方很厉害。", "看了黑板上的公式，我只能说不明觉厉。", "偶尔也用来调侃故意说得高深的表达。"],
+  ["喜大普奔", "xi da pu ben", 2013, "情绪", "把几个庆祝好消息的成语缩在一起，表达值得奔走相告。", "小区门口终于通公交了，喜大普奔！", "夸张庆祝时使用，也可能带有反讽。"],
+  ["高大上", "gao da shang", 2013, "生活", "把高端、大气、上档次缩成三个字。", "灯光一换，小店立刻高大上了。", "既可以夸气派，也能调侃过度包装。"],
+  ["元芳你怎么看", "yuan fang ni zen me kan", 2012, "社交", "借影视人物的称呼，半开玩笑地请人发表意见。", "周末要不要出门，元芳你怎么看？", "属于网友演绎的句式，不宜当作逐字台词引用。"],
+  ["正能量", "zheng neng liang", 2012, "情绪", "让人振作、愿意采取积极行动的精神力量。", "看到邻居们互相帮忙，满满的正能量。", "安慰别人时也要允许对方表达难过。"],
+  ["伤不起", "shang bu qi", 2011, "情绪", "夸张地说自己已经经不起更多打击。", "今天第三次赶不上车，早八人伤不起。", "常接在某一群体后面表达共同烦恼。"],
+  ["卖萌", "mai meng", 2011, "社交", "有意表现得可爱，讨人喜欢。", "小狗歪着头看我，又开始卖萌了。", "常用于可爱表情或动作。"],
+  ["围观", "wei guan", 2010, "社交", "在网上聚集起来看一件受关注的事。", "听说这里有手工直播，我来围观一下。", "可以只是观看，不一定参与评论。"],
+  ["偷菜", "tou cai", 2009, "娱乐", "在早期社交农场游戏里收取好友种熟的作物。", "当年有人定闹钟，半夜起来偷菜。", "说的是游戏机制，别把它理解成现实行为。"],
+  ["杯具", "bei ju", 2009, "情绪", "用“悲剧”的谐音调侃日常小倒霉。", "下了车才发现坐反方向，杯具了。", "适合轻微失误，严肃事件不宜使用。"],
+  ["打酱油", "da jiang you", 2008, "社交", "表示自己只是路过，和眼前的事没什么关系。", "我就是来打酱油的，主角是他们。", "也能调侃自己在活动中参与很少。"],
+  ["囧", "jiong", 2008, "情绪", "因字形像一张愁脸，用来表示尴尬或无奈。", "打招呼才发现认错人，太囧了。", "这是字形引申的网络含义。"],
+  ["潜水", "qian shui", 2007, "社交", "在群聊或论坛里只看消息，很少发言。", "潜水半年，今天第一次冒泡。", "与主动发言的“冒泡”相对。"],
+  ["沙发", "sha fa", 2007, "社交", "论坛帖子或动态下面的第一条回复。", "刷新一下就抢到沙发了！", "也会用板凳、地板指后面的回复位置。"],
+  ["火星文", "huo xing wen", 2006, "社交", "混用符号、异体字和谐音，让文字看起来像特殊暗号。", "翻出以前的空间签名，满屏火星文。", "常用来回忆早期个性签名文化。"],
+  ["楼主", "lou zhu", 2006, "社交", "论坛里发起当前帖子的人，也常写作 LZ。", "谢谢楼主整理的旅行攻略。", "楼主指发帖人，楼上指前一条回复的作者。"],
+  ["拍砖", "pai zhuan", 2005, "社交", "在论坛上提出批评或不同意见。", "第一次写教程，欢迎大家拍砖。", "邀请提意见时可用，评论应针对内容。"],
+  ["灌水", "guan shui", 2005, "社交", "在论坛里发一些随意闲聊或信息量很少的帖子。", "这个版块专门留给大家灌水聊天。", "在严肃讨论区里可能指无意义刷屏。"],
+  ["整活", "zheng huo", 2021, "娱乐", "想出点子、做出意想不到的表演来逗大家开心。", "别人都在唱歌，他拿计算器弹了一首曲子，真会整活。", "也可以形容有创意的内容制作，注意分寸。"]
+].map(([name,py,year,topic,sense,sentence,usage]) => ({name,py,year,topic,sense,sentence,usage}));
+const $ = id => document.getElementById(id);
+const nav = [...document.querySelectorAll('nav button')];
+const dialog = document.querySelector('dialog');
+const storageKey = 'hotwords-demo-v1';
+let saved = new Set(), mode = 0, current, matches;
+const names = new Set(words.map(w=>w.name));
+function readList(data) {
+  if (!Array.isArray(data) || data.some(x=>typeof x!=='string')) throw Error('bad format');
+  return data.filter(name=>names.has(name));
+}
+try { saved = new Set(readList(JSON.parse(localStorage.getItem(storageKey) || '[]'))); }
+catch { $('notice').textContent = '本次收藏可能无法持久保存。'; }
+function button(parent,text,action,cls='') {
+  const el = document.createElement('button');
+  el.textContent = text;
+  el.className = cls;
+  el.onclick = action;
+  parent.append(el);
+  return el;
+}
+const years = [...new Set(words.map(w=>w.year))].sort((a,b)=>b-a);
+years.forEach(y=>$('year').add(new Option(y+' 年',y)));
+new Set(words.map(w=>w.topic)).forEach(t=>$('topic').add(new Option(t,t)));
+function reset(next=0,query='') {
+  mode = next;
+  $('query').value = query;
+  $('year').value = $('topic').value = '';
+  render();
+}
+nav.forEach((el,i)=>el.onclick=()=>reset(i));
+for(const term of ['显眼包','打工人','给力']) button($('examples'),term,()=>reset(0,term));
+function toggle(w) {
+  if(saved.has(w.name)) saved.delete(w.name);
+  else saved.add(w.name);
+  persist();
+  if(dialog.open) updateSave();
+}
+function persist() {
+  try { localStorage.setItem(storageKey,JSON.stringify([...saved])); }
+  catch { $('notice').textContent = '本次收藏仅在页面关闭前有效。'; }
+  render();
+}
+$('top').onclick = ()=>window.scrollTo(0,0);
+$('clearFilters').onclick = ()=>reset(mode);
+$('export').onclick = ()=>{
+  const blob = new Blob([JSON.stringify([...saved],null,2)],{type:'application/json'});
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = '热词收藏.json';
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+};
+$('import').onclick = ()=>$('file').click();
+$('file').onchange = async e=>{
+  const file = e.target.files[0];
+  if (!file) return;
+  e.target.value = '';
+  try {
+    if(file.size>1000000) throw Error('too large');
+    const list = readList(JSON.parse(await file.text()));
+    if(!list.length) throw Error('no matches');
+    const before = saved.size;
+    list.forEach(name=>saved.add(name));
+    $('notice').textContent = '已合并收藏，新增 '+(saved.size-before)+' 个词条。';
+    reset(2);
+    persist();
+  } catch {
+    $('notice').textContent = '无法识别文件。请使用本站导出的收藏 JSON 文件，原收藏未变。';
+  }
+};
+function updateSave() {
+  $('save').textContent = saved.has(current.name) ? '★ 已收藏 · 取消' : '☆ 加入收藏';
+}
+function show(w) {
+  current = w;
+  $('copied').textContent = '';
+  if(location.protocol.startsWith('http')) history.replaceState(null,'','#'+encodeURIComponent(w.name));
+  $('meta').textContent = w.year+' 年 · '+w.topic+' · 流行期参考';
+  $('title').textContent = w.name;
+  for (const field of ['sense','sentence','usage']) $(field).textContent = w[field];
+  $('related').replaceChildren();
+  words.filter(x=>x!==w && (w.topic===x.topic || w.year===x.year)).slice(0,3)
+    .forEach(x=>button($('related'),x.name,()=>show(x)));
+  updateSave();
+  if(!dialog.open) dialog.showModal();
+  dialog.scrollTop = 0;
+  $('close').focus();
+}
+$('copy').onclick = async ()=>{
+  const w = current;
+  const link = location.protocol==='https:' ? '\n'+location.href : '';
+  const text = w.name+'｜'+w.sense+'\n例句：'+w.sentence+'\n语境：'+w.usage+link;
+  try {
+    await navigator.clipboard.writeText(text);
+    $('copied').textContent = '已复制，可以粘贴给朋友了。';
+  } catch {
+    const area = document.createElement('textarea');
+    area.readOnly = true;
+    area.value = text;
+    area.style.width='100%';
+    $('copied').textContent = '请长按或按 Ctrl+C 复制下方文字。';
+    $('copied').append(area);
+    area.select();
+  }
+};
+function dismiss() {
+  dialog.close();
+  if(location.protocol.startsWith('http')) history.replaceState(null,'',location.pathname+location.search);
+};
+dialog.oncancel = e=>{e.preventDefault(); dismiss()};
+$('close').onclick = dismiss;
+$('save').onclick = ()=>toggle(current);
+$('random').onclick = ()=>show(matches[Math.floor(Math.random()*matches.length)]);
+function grid(list) {
+  const section = document.createElement('div');
+  section.className = 'grid';
+  for (const w of list) {
+    const article = document.createElement('article');
+    const open = button(article,'',()=>show(w),'open');
+    open.innerHTML = '<span><span class="tag"></span></span><span class="word"></span><span class="meaning"></span><span class="split details"><span></span><b>↗</b></span>';
+    open.querySelector('.tag').textContent = w.year+' 年';
+    open.querySelector('.word').textContent = w.name;
+    open.querySelector('.meaning').textContent = w.sense;
+    open.querySelector('.details span').textContent = '# '+w.topic;
+    const active = saved.has(w.name);
+    const star = button(article, active?'★':'☆',()=>toggle(w),'star');
+    star.setAttribute('aria-pressed',active);
+    star.setAttribute('aria-label','收藏'+w.name);
+    section.append(article);
+  }
+  $('content').append(section);
+}
+const aliases = {
+  '吃瓜群众':['吃瓜','chigua'], '凡尔赛':['凡尔赛文学'], '打工人':['打工仔'],
+  '楼主':['lz'], '打酱油':['路过'], '柠檬精':['我酸了'], '破防':['破大防'],
+  '显眼包':['显眼宝'], '精神内耗':['内耗'], '神马都是浮云':['什么都是浮云'],
+  '社牛':['社交牛人'], '栓Q':['拴q','thankyou'], '嘴替':['互联网嘴替']
+};
+const normalize = s=>s.normalize('NFKC').toLowerCase().replace(/\s/g,'');
+function render() {
+  const q = normalize($('query').value);
+  nav.forEach((el,i)=>el.setAttribute('aria-pressed',i===mode));
+  const score = new Map();
+  matches = words.filter(w=>{
+    if (mode===2 && !saved.has(w.name)) return false;
+    if ($('year').value && w.year!==Number($('year').value)) return false;
+    if ($('topic').value && w.topic!==$('topic').value) return false;
+    const initials = w.py.split(' ').map(s=>s[0]).join('');
+    const keys = [w.name,w.py,initials,...(aliases[w.name] || [])].map(normalize);
+    const rank = !q || keys.includes(q) ? 0 : keys.some(k=>k.includes(q)) ? 1 :
+      [w.sense,w.sentence].some(s=>normalize(s).includes(q)) ? 2 : 3;
+    score.set(w,rank);
+    return rank < 3;
+  });
+  matches.sort((a,b)=>score.get(a)-score.get(b));
+  $('clearFilters').hidden = !(q || $('year').value || $('topic').value);
+  $('backup').hidden = mode!==2;
+  $('export').disabled = !saved.size;
+  $('random').disabled = !matches.length;
+  $('heading').textContent = nav[mode].textContent;
+  $('count').textContent = matches.length+' 个词条';
+  $('content').replaceChildren();
+  if (!matches.length) {
+    const tip = document.createElement('p');
+    tip.textContent = mode===2 && !saved.size ? '还没有收藏。点词条右上角的星星，就能把它留在这里。' : '没有符合条件的词条，试试换个词或年份。';
+    $('content').append(tip);
+    button($('content'),'查看全部热词',()=>reset()).id='reset';
+  } else if (mode===1) {
+    for (const y of years) {
+      const list = matches.filter(w=>w.year===y);
+      if (!list.length) continue;
+      const heading = document.createElement('h3');
+      heading.className = 'year';
+      heading.textContent = y+' 年';
+      $('content').append(heading);
+      grid(list);
+    }
+  } else grid(matches);
+}
+$('query').oninput = $('year').onchange = $('topic').onchange = render;
+document.querySelector('form').onsubmit = e=>{
+  e.preventDefault();
+  render();
+  $('results').scrollIntoView();
+};
+render();
+function openFromLink() {
+  try {
+    const w = words.find(x=>x.name===decodeURIComponent(location.hash.slice(1)));
+    if(w) show(w);
+    else if(dialog.open) dialog.close();
+  } catch {
+    $('notice').textContent = '链接格式不完整，请直接搜索词条。';
+  }
+}
+window.addEventListener('hashchange',openFromLink);
+openFromLink();
+</script>
+</html>
