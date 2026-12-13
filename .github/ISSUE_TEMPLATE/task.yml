@@ -1,0 +1,32 @@
+name: 新任务
+description: 说明目标、交付物与验收方式
+body:
+  - type: markdown
+    attributes:
+      value: 这里是公开页面，请勿填写私密信息。创建后可添加对应的 area 标签。
+  - type: input
+    id: project
+    attributes:
+      label: 所属项目或分类
+      placeholder: 例如 projects/data/monthly-report 或 新建自动化项目
+    validations:
+      required: true
+  - type: textarea
+    id: goal
+    attributes:
+      label: 目标与交付物
+      description: 谁会使用？需要交付什么？
+    validations:
+      required: true
+  - type: textarea
+    id: inputs
+    attributes:
+      label: 公开资料与约束
+      description: 可公开的示例、格式要求、时间或兼容性限制
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: 验收标准
+      placeholder: 如何判断结果符合预期？
+    validations:
+      required: true

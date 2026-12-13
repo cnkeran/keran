@@ -1,0 +1,27 @@
+# Local inputs and generated output
+private/
+.local/
+output/
+*.log
+.DS_Store
+# Credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+# JS
+node_modules/
+.next/
+dist/
+coverage/
