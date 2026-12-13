@@ -16,9 +16,15 @@ def check(page, url, offline):
     else:
         page.goto(url)
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
-    assert page.locator("article").count() == 72
+    assert page.locator("article").count() == 331
     assert page.evaluate("""new Set(words.map(w=>w.name)).size===words.length &&
         words.every(w=>w.py && w.year && w.sense && w.usage && w.topic && w.sentence)""")
+    assert page.evaluate("""archive.length===316 && additions.length===72 &&
+        additions.every(w=>lookup.has(w.name)) && archive.filter(w=>w.supplement).length===57 &&
+        new Set(archive.map(w=>w.id)).size===316 &&
+        new Set(archive.flatMap(w=>w.refs.map(r=>r[1]))).size===287 &&
+        archive.every(w=>w.origin && w.explanation && w.note && w.refs.length &&
+          w.refs.every(r=>r[1].startsWith('https://')))""")
     for text in ("显眼包", "xian yan bao", "XYB", "ＸＹＢ", "显眼宝"):
         page.fill("#query", text)
         assert page.locator(".word").first.inner_text() == "显眼包"
@@ -54,16 +60,34 @@ def check(page, url, offline):
             page.wait_for_selector(".star")
             assert page.locator(".word").all_text_contents() == ["显眼包"]
     page.click("nav button:nth-child(2)")
-    assert page.locator(".year").count() == 21
+    assert page.locator(".year").count() == 22
     page.select_option("#year", "2010")
-    page.select_option("#topic", "情绪")
+    page.fill("#query", "W001")
     page.click("#random")
-    assert page.inner_text("#title") == "给力"
+    assert page.inner_text("#title") == "给力／不给力"
+    assert page.locator("#refs a").count() > 0
+    assert "漫画日和" in page.inner_text("#origin")
     page.click("#close")
     page.fill("#query", "abc123")
     assert page.is_visible("#reset") and page.is_disabled("#random")
     page.click("#clearFilters")
-    assert page.locator("article").count() == 72
+    assert page.locator("article").count() == 331
+    page.select_option("#year", "2026")
+    assert page.locator("article").count() == 11
+    page.click("#clearFilters")
+    page.fill("#query", "蓬松的头发")
+    assert "淡黄的长裙" in page.locator(".word").first.inner_text()
+    page.fill("#query", "民间中文配音")
+    assert "给力／不给力" in page.locator(".word").all_text_contents()
+    page.fill("#query", "W147")
+    page.locator(".open").first.click()
+    assert page.inner_text("#title") == "退！退！退！"
+    assert page.locator("dialog").evaluate("d => d.scrollWidth<=d.clientWidth")
+    page.click("#close")
+    if not offline:
+        page.goto(url+"#给力")
+        page.wait_for_selector("dialog[open]")
+        assert page.inner_text("#title") == "给力／不给力"
     assert not errors, errors
 
 
