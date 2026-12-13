@@ -128,7 +128,7 @@ article,.open,.word{min-width:0;overflow-wrap:anywhere}
 <div>
 <div class="kicker code">INTERNET SLANG ARCHIVE</div>
 <h1>这届网友<em>在说啥？</em></h1>
-<p>原站 316 组热词，另收 15 组。翻一翻那些年刷过的屏。</p>
+<p>查查今天没看懂的梗，翻翻当年挂在嘴边的话。</p>
 <form role="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" aria-label="搜索热词" placeholder="搜热词、拼音、人物或出处" id="query"><button>搜索</button></form>
 <div class="suggest">试试搜<div id="examples" class="suggest"></div></div>
 </div>
@@ -168,7 +168,7 @@ article,.open,.word{min-width:0;overflow-wrap:anywhere}
 <button id="clearFilters" hidden>清除搜索和筛选 ×</button><div id="content"></div>
 </section>
 </main>
-<footer>原档案更新于 2026.10.17 · 年份表示流行时期，未必是最早出处。例句为自拟。<button id="top">回到顶部 ↑</button></footer>
+<footer>年份标记的是热词流行的时间。例句为自拟。<button id="top">回到顶部 ↑</button></footer>
 <dialog aria-labelledby="title"><div class="split"><span id="meta" class="tag"></span><button id="close" aria-label="关闭">×</button></div>
 <h2 id="title"></h2><p id="sense"></p><section id="story">
 <h3>来龙去脉</h3><p id="origin"></p>
@@ -180,7 +180,7 @@ article,.open,.word{min-width:0;overflow-wrap:anywhere}
 <h3>出处补充</h3><p id="note"></p>
 <h3>查看资料</h3><div id="refs"></div>
 </section>
-<details id="extra"><summary>新版补充</summary><div id="supplement"></div></details><h3>顺便看看</h3><div id="related"></div><button class="primary" id="save"></button><button id="copy">复制词条</button><span id="copied" role="status"></span></dialog>
+<details id="extra"><summary>换个说法，再看个例子</summary><div id="supplement"></div></details><h3>顺便看看</h3><div id="related"></div><button class="primary" id="save"></button><button id="copy">复制词条</button><span id="copied" role="status"></span></dialog>
 <script type="application/json" id="archive">
 [
 {"id":"W001","name":"给力／不给力","year":2010,"py":"gei li bu gei li","topic":"情绪","sense":"够劲、有效、令人满意；“不给力”表示效果不佳。","origin":"方言中已有相关表达。2010年《搞笑漫画日和》的民间中文配音把“不给力”带入网络传播，世界杯讨论又扩大了使用范围；此后登上主流报纸标题。","explanation":"它好用在既能评价结果，也能评价人：速度快、办事靠谱、表现出色，都能说给力。否定式“不给力”比直接说差劲更像朋友间吐槽，因此容易离开原配音场景，变成日常口头禅。","usage":"后来成为普通口语，如“这次优惠很给力”。","sentence":"同事提前解决了难题：“这次太给力了！”网速忽快忽慢：“关键时候又不给力。”","note":"归在大规模流行的年份，不等于2010年才有这个词。","refs":[["S001 · 南方都市报：2010网络流行语盘点","https://tech.sina.com.cn/i/2010-12-08/08174957006.shtml"]],"legacy":"给力"},
@@ -669,7 +669,7 @@ function show(w) {
   current = w;
   $('copied').textContent = '';
   if(location.protocol.startsWith('http')) history.replaceState(null,'','#'+encodeURIComponent(w.id || w.name));
-  $('meta').textContent = w.year+' 年 · '+w.topic+' · '+(w.id || '新增');
+  $('meta').textContent = w.year+' 年 · '+w.topic+(w.id ? ' · '+w.id : '');
   $('story').hidden = $('source').hidden = !w.id;
   $('usageTitle').textContent = w.id ? '后来怎么用' : '语境提示';
   $('refs').replaceChildren();
@@ -689,7 +689,7 @@ function show(w) {
   $('supplement').replaceChildren();
   if(w.supplement) {
     const x = w.supplement;
-    for(const text of [x.name+' · 新版归档年份 '+x.year,x.sense,'例句：'+x.sentence,x.usage]) {
+    for(const text of [x.name+' · '+x.year+' 年',x.sense,'例句：'+x.sentence,x.usage]) {
       const para = document.createElement('p');
       para.textContent = text;
       $('supplement').append(para);
