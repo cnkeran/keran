@@ -2,6 +2,8 @@
 
 在浏览器中查阅 72 个网络热词，跨越 2005 至 2025 年的 21 个年份。收录年份用于回顾流行时期，不代表首次出现时间。释义和例句独立编写，未导入原站数据。无广告、第三方脚本、后端或外部请求。
 
+[打开网站](https://cnkeran.github.io/AAA/) · [下载离线版](https://github.com/cnkeran/AAA/raw/refs/heads/gh-pages/index.html)
+
 ## 使用
 
 下载 `index.html` 后用 Edge、Chrome 等现代浏览器打开。试试输入“显眼包”、`xian yan bao` 或 `xyb`。也可以切换到时光机，按年份、主题浏览，或在结果中随机抽一个词。在线打开时，词条网址可以单独分享。
@@ -13,3 +15,7 @@
 在本目录执行 `python3 -m http.server 3000 --bind 127.0.0.1`。网页无需构建。使用安装了 Python Playwright 和 Chromium 的环境运行 `python3 smoke.py`。测试覆盖桌面及移动窗口、断网加载、搜索、深链接、收藏备份及恢复。断网测试直接载入网页内容，不依赖浏览器开放本地文件协议。
 
 词库在 index.html 内的 words 数组，每条依次为词名、空格分开的拼音、参考年份、主题、释义、例句和使用提示。更新词库后同步更新测试中的总数与年份数。
+
+## 发布
+
+GitHub Pages 从 gh-pages 分支根目录提供服务。该分支仅包含 index.html 和 .nojekyll。主分支用于开发。更新网页并验证后，只同步单文件到 gh-pages，保留已有发布历史。部署完成后，GitHub Actions 校验线上首页和发布版本是否一致。

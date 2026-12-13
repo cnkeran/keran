@@ -14,7 +14,7 @@
 
 ## 已有项目
 
-[网络热词档案馆](projects/apps/hotwords/) · [下载单文件网页版](https://github.com/cnkeran/AAA/releases/download/hotwords-v1.0.0/hotwords.html)
+[网络热词档案馆](projects/apps/hotwords/) · [在线使用](https://cnkeran.github.io/AAA/) · [下载离线版](https://github.com/cnkeran/AAA/raw/refs/heads/gh-pages/index.html)
 
 ## 从任务到交付
 
