@@ -21,7 +21,7 @@ jobs:
         run: |
           set -eu
           for attempt in 1 2 3 4 5; do
-            if curl --fail --silent --show-error --max-time 15 https://cnkeran.github.io/AAA/ -o "$RUNNER_TEMP/site.html" &&
+            if curl --fail --silent --show-error --max-time 15 "https://cnkeran.github.io/${GITHUB_REPOSITORY#*/}/" -o "$RUNNER_TEMP/site.html" &&
                cmp -s index.html "$RUNNER_TEMP/site.html"; then
               echo "Published file verified"
               exit 0
