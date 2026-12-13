@@ -2,7 +2,7 @@
 
 收录 2005 至 2026 年的 331 组热词。原站《网络热词记忆档案》2026-10-17 版共 316 组，原有 72 条中 57 条并入同义组、15 条单独保留。年份代表流行时期。合并时以原档案年份为主，新版例句、年份和提示可在“新版补充”中查看。页面不依赖外部资源，点击资料链接会打开原始资料网站。
 
-[打开网站](https://cnkeran.github.io/AAA/) · [下载离线版](https://github.com/cnkeran/AAA/raw/refs/heads/gh-pages/index.html)
+[打开网站](https://cnkeran.github.io/keran/) · [下载离线版](https://github.com/cnkeran/keran/raw/refs/heads/gh-pages/index.html)
 
 ## 使用
 

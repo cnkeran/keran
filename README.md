@@ -1,20 +1,20 @@
 # keran · 多项目工作区
 
-[提交任务](https://github.com/cnkeran/AAA/issues/new/choose) · [进行中的任务](https://github.com/cnkeran/AAA/issues) · [优先处理](https://github.com/cnkeran/AAA/issues?q=is%3Aopen+label%3Apriority%3Ahigh) · [等待解决](https://github.com/cnkeran/AAA/issues?q=is%3Aopen+label%3Astatus%3Ablocked)
+[提交任务](https://github.com/cnkeran/keran/issues/new/choose) · [进行中的任务](https://github.com/cnkeran/keran/issues) · [优先处理](https://github.com/cnkeran/keran/issues?q=is%3Aopen+label%3Apriority%3Ahigh) · [等待解决](https://github.com/cnkeran/keran/issues?q=is%3Aopen+label%3Astatus%3Ablocked)
 
 按**主要交付物**选择一个目录。一个项目可以对应多个任务，后续改动放回同一目录。
 
 | 分类 | 适用场景 | 任务 |
 | --- | --- | --- |
-| [应用](projects/apps/) | 网站、服务、客户端 | [查看](https://github.com/cnkeran/AAA/issues?q=is%3Aopen+label%3Aarea%3Aapps) |
-| [自动化](projects/automation/) | 文件处理、定时任务、系统集成 | [查看](https://github.com/cnkeran/AAA/issues?q=is%3Aopen+label%3Aarea%3Aautomation) |
-| [数据](projects/data/) | 数据清洗、分析、可视化 | [查看](https://github.com/cnkeran/AAA/issues?q=is%3Aopen+label%3Aarea%3Adata) |
-| [研究与内容](projects/research/) | 调研报告、指南、内容创作 | [查看](https://github.com/cnkeran/AAA/issues?q=is%3Aopen+label%3Aarea%3Aresearch) |
-| [共享资源](shared/) | 跨项目模板、组件和工具 | [查看](https://github.com/cnkeran/AAA/issues?q=is%3Aopen+label%3Aarea%3Ashared) |
+| [应用](projects/apps/) | 网站、服务、客户端 | [查看](https://github.com/cnkeran/keran/issues?q=is%3Aopen+label%3Aarea%3Aapps) |
+| [自动化](projects/automation/) | 文件处理、定时任务、系统集成 | [查看](https://github.com/cnkeran/keran/issues?q=is%3Aopen+label%3Aarea%3Aautomation) |
+| [数据](projects/data/) | 数据清洗、分析、可视化 | [查看](https://github.com/cnkeran/keran/issues?q=is%3Aopen+label%3Aarea%3Adata) |
+| [研究与内容](projects/research/) | 调研报告、指南、内容创作 | [查看](https://github.com/cnkeran/keran/issues?q=is%3Aopen+label%3Aarea%3Aresearch) |
+| [共享资源](shared/) | 跨项目模板、组件和工具 | [查看](https://github.com/cnkeran/keran/issues?q=is%3Aopen+label%3Aarea%3Ashared) |
 
 ## 已有项目
 
-[网络热词档案馆](projects/apps/hotwords/) · [在线使用](https://cnkeran.github.io/AAA/) · [下载离线版](https://github.com/cnkeran/AAA/raw/refs/heads/gh-pages/index.html)
+[网络热词档案馆](projects/apps/hotwords/) · [在线使用](https://cnkeran.github.io/keran/) · [下载离线版](https://github.com/cnkeran/keran/raw/refs/heads/gh-pages/index.html)
 
 ## 从任务到交付
 
