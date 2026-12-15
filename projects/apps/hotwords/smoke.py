@@ -16,16 +16,19 @@ def check(page, url, offline):
     else:
         page.goto(url)
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
-    assert page.locator("article").count() == 335
+    assert page.locator("article").count() == 336
     assert page.evaluate("""new Set(words.map(w=>w.name)).size===words.length &&
         words.every(w=>w.py && w.year && w.sense && w.usage && w.topic && w.sentence)""")
-    assert page.evaluate("""archive.length===320 && additions.length===72 &&
+    assert page.evaluate("""archive.length===321 && additions.length===72 &&
         additions.every(w=>lookup.has(w.name)) && archive.filter(w=>w.supplement).length===57 &&
-        new Set(archive.map(w=>w.id)).size===320 &&
-        new Set(archive.flatMap(w=>w.refs.map(r=>r[1]))).size===299 &&
+        new Set(archive.map(w=>w.id)).size===321 &&
+        new Set(archive.flatMap(w=>w.refs.map(r=>r[1]))).size===301 &&
         archive.every(w=>w.origin && w.explanation && w.note && w.refs.length &&
           w.refs.every(r=>r[1].startsWith('https://')))""")
     for query, expected in (
+        ("先天圣体", "先天圣体／先天××圣体"),
+        ("先天打工圣体", "先天圣体／先天××圣体"),
+        ("xian tian sheng ti", "先天圣体／先天××圣体"),
         ("纯过日子", "纯过日子／纯过日子人"),
         ("纯过日子人", "纯过日子／纯过日子人"),
         ("chun guo ri zi", "纯过日子／纯过日子人"),
@@ -84,7 +87,7 @@ def check(page, url, offline):
     page.fill("#query", "abc123")
     assert page.is_visible("#reset") and page.is_disabled("#random")
     page.click("#clearFilters")
-    assert page.locator("article").count() == 335
+    assert page.locator("article").count() == 336
     page.select_option("#year", "2026")
     assert page.locator("article").count() == 14
     page.click("#clearFilters")
@@ -118,6 +121,11 @@ def check(page, url, offline):
         page.goto(url+"#W319")
         page.wait_for_selector("dialog[open]")
         assert page.inner_text("#title") == "纯过日子／纯过日子人"
+    if not offline:
+        page.goto(url+"#W321")
+        page.wait_for_selector("dialog[open]")
+        assert page.inner_text("#title") == "先天圣体／先天××圣体"
+        assert page.locator("#refs a").count() == 2
     assert not errors, errors
 
 
