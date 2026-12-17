@@ -168,7 +168,7 @@ article,.open,.word{min-width:0;overflow-wrap:anywhere}
 </section>
 <section id="results">
 <div class="bar"><div class="split"><h2 id="heading"></h2><small id="count" aria-live="polite"></small></div>
-<div class="filters"><select id="year" aria-label="按年份筛选"><option value="">全部年份</option></select><select id="topic" aria-label="按主题筛选"><option value="">全部主题</option></select><button id="random">⤨ 随机一词</button></div></div>
+<div class="filters"><select id="year" aria-label="按流行年份筛选"><option value="">全部流行年份</option></select><select id="topic" aria-label="按主题筛选"><option value="">全部主题</option></select><button id="random">⤨ 随机一词</button></div></div>
 <div hidden id="backup">
   <small>收藏保存在当前浏览器。换设备或移动网页文件前，建议先导出。</small>
   <div><button id="export">导出收藏</button><button id="import">导入收藏</button></div>
@@ -178,7 +178,7 @@ article,.open,.word{min-width:0;overflow-wrap:anywhere}
 <button id="clearFilters" hidden>清除搜索和筛选 ×</button><div id="content"></div>
 </section>
 </main>
-<footer>年份标记有资料支持的流行节点，不是首现或收录时间。例句为自拟。<button id="top">回到顶部 ↑</button></footer>
+<footer>卡片标一个归档年份；筛选包含已记录的其他流行年份。年份不代表首现。例句为自拟。<button id="top">回到顶部 ↑</button></footer>
 <dialog aria-labelledby="title"><div class="split"><span id="meta" class="tag"></span><button id="close" aria-label="关闭">×</button></div>
 <h2 id="title"></h2><p id="sense"></p>
 <section class="entry-section" aria-labelledby="originTitle">
@@ -704,7 +704,7 @@ function show(w) {
   current = w;
   $('copied').textContent = '';
   if(location.protocol.startsWith('http')) history.replaceState(null,'','#'+encodeURIComponent(w.id || w.name));
-  $('meta').textContent = (w.status==='candidate' ? '待观察 · 未正式收录' : yearLabel(w))+' · '+w.topic+(w.id ? ' · '+w.id : '');
+  $('meta').textContent = (w.status==='candidate' ? '待观察 · 未正式收录' : w.year+' 年')+' · '+w.topic+(w.id ? ' · '+w.id : '');
   $('origin').textContent = w.origin || '旧版短卡，暂未补查出处。';
   $('origin').classList.toggle('muted', !w.origin);
   $('spread').textContent = w.status==='candidate'
@@ -786,7 +786,9 @@ function grid(list) {
     const article = document.createElement('article');
     const open = button(article,'',()=>show(w),'open');
     open.innerHTML = '<span><span class="tag"></span></span><span class="word"></span><span class="meaning"></span><span class="split details"><span></span><b>↗</b></span>';
-    open.querySelector('.tag').textContent = w.status==='candidate' ? '待观察' : yearLabel(w);
+    const badge = open.querySelector('.tag');
+    badge.textContent = w.status==='candidate' ? '待观察' : w.year+' 年';
+    if(w.status!=='candidate') badge.title = '归档年份';
     open.querySelector('.word').textContent = w.name;
     open.querySelector('.meaning').textContent = w.sense;
     open.querySelector('.details span').textContent = '# '+w.topic;
