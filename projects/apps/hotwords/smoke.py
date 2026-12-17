@@ -16,13 +16,13 @@ def check(page, url, offline):
     else:
         page.goto(url)
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
-    assert page.locator("article").count() == 339
+    assert page.locator("article").count() == 341
     assert page.evaluate("""new Set(words.map(w=>w.name)).size===words.length &&
         words.every(w=>w.py && w.year && w.sense && w.usage && w.topic && w.sentence)""")
-    assert page.evaluate("""archive.length===324 && additions.length===72 &&
+    assert page.evaluate("""archive.length===326 && additions.length===72 &&
         additions.every(w=>lookup.has(w.name)) && archive.filter(w=>w.supplement).length===57 &&
-        new Set(archive.map(w=>w.id)).size===324 &&
-        new Set(archive.flatMap(w=>w.refs.map(r=>r[1]))).size===306 &&
+        new Set(archive.map(w=>w.id)).size===326 &&
+        new Set(archive.flatMap(w=>w.refs.map(r=>r[1]))).size===311 &&
         archive.every(w=>w.origin && w.explanation && w.note && w.refs.length &&
           w.refs.every(r=>r[1].startsWith('https://')))""")
     for query, expected in (
@@ -33,6 +33,11 @@ def check(page, url, offline):
         ("bu chi ya li", "不吃压力／不吃压力之人"),
         ("奥德赛时期", "奥德赛时期"),
         ("ao de sai shi qi", "奥德赛时期"),
+        ("手搓", "手搓／手搓××"),
+        ("shou cuo", "手搓／手搓××"),
+        ("覆面系", "覆面系／覆面系转场"),
+        ("覆面系转场", "覆面系／覆面系转场"),
+        ("fu mian xi", "覆面系／覆面系转场"),
         ("先天圣体", "先天圣体／先天××圣体"),
         ("先天打工圣体", "先天圣体／先天××圣体"),
         ("xian tian sheng ti", "先天圣体／先天××圣体"),
@@ -94,9 +99,9 @@ def check(page, url, offline):
     page.fill("#query", "abc123")
     assert page.is_visible("#reset") and page.is_disabled("#random")
     page.click("#clearFilters")
-    assert page.locator("article").count() == 339
+    assert page.locator("article").count() == 341
     page.select_option("#year", "2026")
-    assert page.locator("article").count() == 17
+    assert page.locator("article").count() == 19
     page.click("#clearFilters")
     page.fill("#query", "蓬松的头发")
     assert "淡黄的长裙" in page.locator(".word").first.inner_text()
@@ -137,6 +142,10 @@ def check(page, url, offline):
         page.goto(url+"#W324")
         page.wait_for_selector("dialog[open]")
         assert page.inner_text("#title") == "奥德赛时期"
+    if not offline:
+        page.goto(url+"#W326")
+        page.wait_for_selector("dialog[open]")
+        assert page.inner_text("#title") == "覆面系／覆面系转场"
     assert not errors, errors
 
 
