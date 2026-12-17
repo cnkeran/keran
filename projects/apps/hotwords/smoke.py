@@ -28,6 +28,31 @@ def check(page, url, offline):
           new Set(w.alsoYears).size===w.alsoYears.length)) &&
         archive.every(w=>w.origin && w.explanation && w.note && w.refs.length &&
           w.refs.every(r=>r[1].startsWith('https://')))""")
+    # Formal entries, old short cards and retained candidates share one layout.
+    assert page.evaluate("""() => {
+        const ids = ['originTitle','spreadTitle','usageTitle','exampleTitle','refsTitle'];
+        const fields = ['sense','origin','spread','usage','sentence'];
+        for (const w of words) {
+            show(w);
+            const headings = [...dialog.querySelectorAll('.entry-section > h3')];
+            if (headings.map(h=>h.id).join() !== ids.join() ||
+                !fields.every(id => $(id).textContent.trim() && $(id).getClientRects().length) ||
+                $('refs').querySelectorAll('a').length !== (w.refs || []).length ||
+                dialog.scrollWidth > dialog.clientWidth) throw Error('detail layout '+(w.id || w.name));
+        }
+        dismiss();
+        return true;
+    }""") is True
+    for term, early, spread in (
+        ("W009", "2009年末", "2010年初"),
+        ("W325", "2023年", "2025–2026年"),
+    ):
+        page.fill("#query", term)
+        page.locator(".open").click()
+        assert early in page.inner_text("#origin")
+        assert spread in page.inner_text("#spread")
+        assert not page.inner_text("#refs").lstrip().startswith("S3")
+        page.click("#close")
     for query, expected in (
         ("豆包型人格", "豆包型人格"),
         ("dou bao xing ren ge", "豆包型人格"),
