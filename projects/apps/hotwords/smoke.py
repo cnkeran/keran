@@ -16,13 +16,16 @@ def check(page, url, offline):
     else:
         page.goto(url)
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
-    assert page.locator("article").count() == 341
+    assert page.locator("article").count() == 340
     assert page.evaluate("""new Set(words.map(w=>w.name)).size===words.length &&
         words.every(w=>w.py && w.year && w.sense && w.usage && w.topic && w.sentence)""")
     assert page.evaluate("""archive.length===326 && additions.length===72 &&
         additions.every(w=>lookup.has(w.name)) && archive.filter(w=>w.supplement).length===57 &&
         new Set(archive.map(w=>w.id)).size===326 &&
-        new Set(archive.flatMap(w=>w.refs.map(r=>r[1]))).size===311 &&
+        new Set(archive.flatMap(w=>w.refs.map(r=>r[1]))).size===331 &&
+        archive.filter(w=>w.status==="candidate").map(w=>w.id).join() === "W326" &&
+        archive.every(w=>!w.alsoYears || (w.alsoYears.every(y=>Number.isInteger(y) && y>w.year) &&
+          new Set(w.alsoYears).size===w.alsoYears.length)) &&
         archive.every(w=>w.origin && w.explanation && w.note && w.refs.length &&
           w.refs.every(r=>r[1].startsWith('https://')))""")
     for query, expected in (
@@ -35,9 +38,6 @@ def check(page, url, offline):
         ("ao de sai shi qi", "奥德赛时期"),
         ("手搓", "手搓／手搓××"),
         ("shou cuo", "手搓／手搓××"),
-        ("覆面系", "覆面系／覆面系转场"),
-        ("覆面系转场", "覆面系／覆面系转场"),
-        ("fu mian xi", "覆面系／覆面系转场"),
         ("先天圣体", "先天圣体／先天××圣体"),
         ("先天打工圣体", "先天圣体／先天××圣体"),
         ("xian tian sheng ti", "先天圣体／先天××圣体"),
@@ -53,6 +53,19 @@ def check(page, url, offline):
     ):
         page.fill("#query", query)
         assert page.locator(".word").all_text_contents() == [expected]
+    for term in ("覆面系", "覆面系转场", "fu mian xi", "W326"):
+        page.fill("#query", term)
+        assert page.locator("article").count() == 0
+    for word_id, label, years in (
+        ("W325", "2025–2026 年", ("2025", "2026")),
+        ("W304", "2009–2010 年", ("2009", "2010")),
+        ("W179", "2022、2024 年", ("2022", "2024")),
+    ):
+        page.fill("#query", word_id)
+        for year in years:
+            page.select_option("#year", year)
+            assert page.locator("article .tag").all_text_contents() == [label]
+        page.select_option("#year", "")
     for text in ("显眼包", "xian yan bao", "XYB", "ＸＹＢ", "显眼宝"):
         page.fill("#query", text)
         assert page.locator(".word").first.inner_text() == "显眼包"
@@ -99,9 +112,9 @@ def check(page, url, offline):
     page.fill("#query", "abc123")
     assert page.is_visible("#reset") and page.is_disabled("#random")
     page.click("#clearFilters")
-    assert page.locator("article").count() == 341
+    assert page.locator("article").count() == 340
     page.select_option("#year", "2026")
-    assert page.locator("article").count() == 19
+    assert page.locator("article").count() == 18
     page.click("#clearFilters")
     page.fill("#query", "蓬松的头发")
     assert "淡黄的长裙" in page.locator(".word").first.inner_text()
@@ -145,7 +158,15 @@ def check(page, url, offline):
     if not offline:
         page.goto(url+"#W326")
         page.wait_for_selector("dialog[open]")
-        assert page.inner_text("#title") == "覆面系／覆面系转场"
+        assert "待观察 · 未正式收录" in page.inner_text("#meta")
+        page.click("#save")
+        page.click("#close")
+        page.click("nav button:last-child")
+        assert "覆面系／覆面系转场" in page.locator(".word").all_text_contents()
+        assert page.locator("article", has_text="覆面系／覆面系转场").locator(".tag").inner_text() == "待观察"
+        page.reload()
+        page.click("nav button:last-child")
+        assert "覆面系／覆面系转场" in page.locator(".word").all_text_contents()
     assert not errors, errors
 
 
