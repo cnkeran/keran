@@ -168,7 +168,7 @@ article,.open,.word{min-width:0;overflow-wrap:anywhere}
 </section>
 <section id="results">
 <div class="bar"><div class="split"><h2 id="heading"></h2><small id="count" aria-live="polite"></small></div>
-<div class="filters"><select id="year" aria-label="按流行年份筛选"><option value="">全部流行年份</option></select><select id="topic" aria-label="按主题筛选"><option value="">全部主题</option></select><button id="random">⤨ 随机一词</button></div></div>
+<div class="filters"><select id="year" aria-label="按归档年份筛选"><option value="">全部年份</option></select><select id="topic" aria-label="按主题筛选"><option value="">全部主题</option></select><button id="random">⤨ 随机一词</button></div></div>
 <div hidden id="backup">
   <small>收藏保存在当前浏览器。换设备或移动网页文件前，建议先导出。</small>
   <div><button id="export">导出收藏</button><button id="import">导入收藏</button></div>
@@ -178,7 +178,7 @@ article,.open,.word{min-width:0;overflow-wrap:anywhere}
 <button id="clearFilters" hidden>清除搜索和筛选 ×</button><div id="content"></div>
 </section>
 </main>
-<footer>卡片标一个归档年份；筛选包含已记录的其他流行年份。年份不代表首现。例句为自拟。<button id="top">回到顶部 ↑</button></footer>
+<footer>卡片和筛选使用同一个归档年份。其他传播年份见词条详情。例句为自拟。<button id="top">回到顶部 ↑</button></footer>
 <dialog aria-labelledby="title"><div class="split"><span id="meta" class="tag"></span><button id="close" aria-label="关闭">×</button></div>
 <h2 id="title"></h2><p id="sense"></p>
 <section class="entry-section" aria-labelledby="originTitle">
@@ -645,7 +645,7 @@ const yearLabel = w => {
   const ys = yearOf(w).sort((a,b)=>a-b);
   return (ys.length > 1 && ys.every((y,i)=>y===ys[0]+i) ? ys[0]+'–'+ys.at(-1) : ys.join('、'))+' 年';
 };
-const years = [...new Set(words.filter(w=>w.status!=='candidate').flatMap(yearOf))].sort((a,b)=>b-a);
+const years = [...new Set(words.filter(w=>w.status!=='candidate').map(w=>w.year))].sort((a,b)=>b-a);
 years.forEach(y=>$('year').add(new Option(y+' 年',y)));
 new Set(words.map(w=>w.topic)).forEach(t=>$('topic').add(new Option(t,t)));
 function reset(next=0,query='') {
@@ -827,7 +827,7 @@ function render() {
   const score = new Map();
   matches = words.filter(w=>{
     if (mode===2 ? !saved.has(keyOf(w)) : w.status==='candidate') return false;
-    if ($('year').value && !yearOf(w).includes(Number($('year').value))) return false;
+    if ($('year').value && w.year!==Number($('year').value)) return false;
     if ($('topic').value && w.topic!==$('topic').value) return false;
     const rank = !q || w.keys.includes(q) ? 0 : w.keys.some(k=>k.includes(q)) ? 1 :
       includeBody && w.body.some(s=>s.includes(q)) ? 2 : 3;
@@ -849,7 +849,7 @@ function render() {
     button($('content'),'查看全部热词',()=>reset()).id='reset';
   } else if (mode===1) {
     for (const y of years) {
-      const list = matches.filter(w=>($('year').value ? Number($('year').value) : w.year)===y);
+      const list = matches.filter(w=>w.year===y);
       if (!list.length) continue;
       const heading = document.createElement('h3');
       heading.className = 'year';
