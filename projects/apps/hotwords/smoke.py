@@ -22,7 +22,7 @@ def check(page, url, offline):
     assert page.evaluate("""archive.length===326 && additions.length===72 &&
         additions.every(w=>lookup.has(w.name)) && archive.filter(w=>w.supplement).length===57 &&
         new Set(archive.map(w=>w.id)).size===326 &&
-        new Set(archive.flatMap(w=>w.refs.map(r=>r[1]))).size===331 &&
+        new Set(archive.flatMap(w=>w.refs.map(r=>r[1]))).size===352 &&
         archive.filter(w=>w.status==="candidate").map(w=>w.id).join() === "W326" &&
         archive.every(w=>!w.alsoYears || (w.alsoYears.every(y=>Number.isInteger(y) && y>w.year) &&
           new Set(w.alsoYears).size===w.alsoYears.length)) &&
@@ -59,6 +59,9 @@ def check(page, url, offline):
     for word_id, label, years in (
         ("W325", "2025–2026 年", ("2025", "2026")),
         ("W304", "2009–2010 年", ("2009", "2010")),
+        ("W009", "2009–2010 年", ("2009", "2010")),
+        ("W102", "2017–2018 年", ("2017", "2018")),
+        ("W121", "2019–2020 年", ("2019", "2020")),
         ("W179", "2022、2024 年", ("2022", "2024")),
     ):
         page.fill("#query", word_id)
