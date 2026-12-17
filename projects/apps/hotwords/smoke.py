@@ -17,6 +17,8 @@ def check(page, url, offline):
         page.goto(url)
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     assert page.locator("article").count() == 340
+    assert page.evaluate("""[...document.querySelectorAll('article .tag')].every(
+        badge => /^20[0-2][0-9] 年$/.test(badge.textContent) && badge.title === '归档年份')""")
     assert page.evaluate("""new Set(words.map(w=>w.name)).size===words.length &&
         words.every(w=>w.py && w.year && w.sense && w.usage && w.topic && w.sentence)""")
     assert page.evaluate("""archive.length===326 && additions.length===72 &&
@@ -81,7 +83,7 @@ def check(page, url, offline):
     for term in ("覆面系", "覆面系转场", "fu mian xi", "W326"):
         page.fill("#query", term)
         assert page.locator("article").count() == 0
-    for word_id, label, years in (
+    for word_id, chronology, years in (
         ("W325", "2025–2026 年", ("2025", "2026")),
         ("W304", "2009–2010 年", ("2009", "2010")),
         ("W009", "2009–2010 年", ("2009", "2010")),
@@ -92,7 +94,12 @@ def check(page, url, offline):
         page.fill("#query", word_id)
         for year in years:
             page.select_option("#year", year)
-            assert page.locator("article .tag").all_text_contents() == [label]
+            assert page.locator("article .tag").all_text_contents() == [years[0]+" 年"]
+            page.locator(".open").click()
+            assert page.inner_text("#meta").startswith(years[0]+" 年 · ")
+            spread = page.inner_text("#spread")
+            assert chronology in spread or all(y+"年" in spread for y in years)
+            page.click("#close")
         page.select_option("#year", "")
     for text in ("显眼包", "xian yan bao", "XYB", "ＸＹＢ", "显眼宝"):
         page.fill("#query", text)
