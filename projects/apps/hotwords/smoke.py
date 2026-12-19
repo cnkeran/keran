@@ -16,15 +16,15 @@ def check(page, url, offline):
     else:
         page.goto(url)
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
-    assert page.locator("article").count() == 342
+    assert page.locator("article").count() == 344
     assert page.evaluate("""[...document.querySelectorAll('article .tag')].every(
         badge => /^20[0-2][0-9] 年$/.test(badge.textContent) && badge.title === '归档年份')""")
     assert page.evaluate("""new Set(words.map(w=>w.name)).size===words.length &&
         words.every(w=>w.py && w.year && w.sense && w.usage && w.topic && w.sentence)""")
-    assert page.evaluate("""archive.length===328 && additions.length===72 &&
+    assert page.evaluate("""archive.length===330 && additions.length===72 &&
         additions.every(w=>lookup.has(w.name)) && archive.filter(w=>w.supplement).length===57 &&
-        new Set(archive.map(w=>w.id)).size===328 &&
-        new Set(archive.flatMap(w=>w.refs.map(r=>r[1]))).size===381 &&
+        new Set(archive.map(w=>w.id)).size===330 &&
+        new Set(archive.flatMap(w=>w.refs.map(r=>r[1]))).size===386 &&
         archive.filter(w=>w.status==="candidate").map(w=>w.id).join() === "W326" &&
         archive.every(w=>!w.alsoYears || (w.alsoYears.every(y=>Number.isInteger(y) && y>w.year) &&
           new Set(w.alsoYears).size===w.alsoYears.length)) &&
@@ -162,9 +162,16 @@ def check(page, url, offline):
     page.fill("#query", "abc123")
     assert page.is_visible("#reset") and page.is_disabled("#random")
     page.click("#clearFilters")
-    assert page.locator("article").count() == 342
+    assert page.locator("article").count() == 344
     page.select_option("#year", "2026")
-    assert page.locator("article").count() == 18
+    assert page.locator("article").count() == 20
+    for alias, title in (("低熵体朋友", "低熵体朋友／低熵体"), ("厉娜体", "画地为牢文学／厉娜体／我画地为牢啊厉娜")):
+        page.fill("#query", alias)
+        assert page.locator(".word").all_text_contents() == [title]
+        page.locator("article .open").click()
+        assert page.inner_text("#meta").startswith("2026 年 · ")
+        assert page.locator("#refs a").count() >= 2
+        page.click("#close")
     page.fill("#query", "严肃品鉴")
     assert page.locator(".word").all_text_contents() == ["严肃××／严肃品鉴／严肃XX"]
     page.click("#clearFilters")
