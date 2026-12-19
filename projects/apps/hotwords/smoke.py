@@ -21,10 +21,10 @@ def check(page, url, offline):
         badge => /^20[0-2][0-9] 年$/.test(badge.textContent) && badge.title === '归档年份')""")
     assert page.evaluate("""new Set(words.map(w=>w.name)).size===words.length &&
         words.every(w=>w.py && w.year && w.sense && w.usage && w.topic && w.sentence)""")
-    assert page.evaluate("""archive.length===330 && additions.length===72 &&
-        additions.every(w=>lookup.has(w.name)) && archive.filter(w=>w.supplement).length===57 &&
-        new Set(archive.map(w=>w.id)).size===330 &&
-        new Set(archive.flatMap(w=>w.refs.map(r=>r[1]))).size===386 &&
+    assert page.evaluate("""archive.length===333 && additions.length===72 &&
+        additions.every(w=>lookup.has(w.name)) && archive.filter(w=>w.supplement).length===60 &&
+        new Set(archive.map(w=>w.id)).size===333 &&
+        new Set(archive.flatMap(w=>w.refs.map(r=>r[1]))).size===391 &&
         archive.filter(w=>w.status==="candidate").map(w=>w.id).join() === "W326" &&
         archive.every(w=>!w.alsoYears || (w.alsoYears.every(y=>Number.isInteger(y) && y>w.year) &&
           new Set(w.alsoYears).size===w.alsoYears.length)) &&
@@ -110,6 +110,26 @@ def check(page, url, offline):
             page.select_option("#year", other_year)
             assert page.locator("article").count() == 0
         page.select_option("#year", "")
+    # Migrated short cards, exclusive year filtering and unchanged favorite keys.
+    for term, word_id, year, old in (
+        ("沙发", "W331", "2004", "2007"),
+        ("潜水", "W332", "2004", "2007"),
+        ("楼主", "W333", "2005", "2006"),
+    ):
+        page.fill("#query", term)
+        page.select_option("#year", year)
+        assert page.locator(".word").all_text_contents() == [term]
+        assert page.locator("article .tag").all_text_contents() == [year + " 年"]
+        page.locator(".open").click()
+        assert page.locator("#refs a").count() >= 2
+        page.click("#close")
+        if page.locator(f'#year option[value="{old}"]').count():
+            page.select_option("#year", old)
+            assert page.locator("article").count() == 0
+        else:
+            assert page.evaluate("(y)=>!words.some(w=>w.status!=='candidate'&&w.year===Number(y))", old)
+        page.select_option("#year", "")
+        assert page.evaluate("([name,id])=>lookup.get(name)===lookup.get(id) && readList([name,id]).every(k=>k===name)", [term, word_id])
     for text in ("显眼包", "xian yan bao", "XYB", "ＸＹＢ", "显眼宝"):
         page.fill("#query", text)
         assert page.locator(".word").first.inner_text() == "显眼包"
