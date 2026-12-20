@@ -16,15 +16,15 @@ def check(page, url, offline):
     else:
         page.goto(url)
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
-    assert page.locator("article").count() == 344
+    assert page.locator("article").count() == 351
     assert page.evaluate("""[...document.querySelectorAll('article .tag')].every(
         badge => /^20[0-2][0-9] 年$/.test(badge.textContent) && badge.title === '归档年份')""")
     assert page.evaluate("""new Set(words.map(w=>w.name)).size===words.length &&
         words.every(w=>w.py && w.year && w.sense && w.usage && w.topic && w.sentence)""")
-    assert page.evaluate("""archive.length===333 && additions.length===72 &&
+    assert page.evaluate("""archive.length===340 && additions.length===72 &&
         additions.every(w=>lookup.has(w.name)) && archive.filter(w=>w.supplement).length===60 &&
-        new Set(archive.map(w=>w.id)).size===333 &&
-        new Set(archive.flatMap(w=>w.refs.map(r=>r[1]))).size===391 &&
+        new Set(archive.map(w=>w.id)).size===340 &&
+        new Set(archive.flatMap(w=>w.refs.map(r=>r[1]))).size===398 &&
         archive.filter(w=>w.status==="candidate").map(w=>w.id).join() === "W326" &&
         archive.every(w=>!w.alsoYears || (w.alsoYears.every(y=>Number.isInteger(y) && y>w.year) &&
           new Set(w.alsoYears).size===w.alsoYears.length)) &&
@@ -130,6 +130,13 @@ def check(page, url, offline):
             assert page.evaluate("(y)=>!words.some(w=>w.status!=='candidate'&&w.year===Number(y))", old)
         page.select_option("#year", "")
         assert page.evaluate("([name,id])=>lookup.get(name)===lookup.get(id) && readList([name,id]).every(k=>k===name)", [term, word_id])
+    # New historical terms must be discoverable under their single archive year.
+    for term, word_id, year in (('顶', 'W334', '2004'), ('马甲', 'W335', '2005'), ('555', 'W336', '2005'), ('斑竹', 'W337', '2002'), ('山寨', 'W338', '2008'), ('菜鸟', 'W339', '2002'), ('AI泔水', 'W340', '2025')):
+        page.fill("#query", term)
+        page.select_option("#year", year)
+        assert page.evaluate("([q,id,y])=>lookup.get(id).year===Number(y)", [term,word_id,year])
+        assert page.locator(".word").filter(has_text=term).count() >= 1
+        page.select_option("#year", "")
     for text in ("显眼包", "xian yan bao", "XYB", "ＸＹＢ", "显眼宝"):
         page.fill("#query", text)
         assert page.locator(".word").first.inner_text() == "显眼包"
@@ -165,7 +172,7 @@ def check(page, url, offline):
             page.wait_for_selector(".star")
             assert page.locator(".word").all_text_contents() == ["显眼包"]
     page.click("nav button:nth-child(2)")
-    assert page.locator(".year").count() == 22
+    assert page.locator(".year").count() == 23
     for option in page.locator("#year option").all()[1:]:
         year = option.get_attribute("value")
         page.select_option("#year", year)
@@ -182,7 +189,7 @@ def check(page, url, offline):
     page.fill("#query", "abc123")
     assert page.is_visible("#reset") and page.is_disabled("#random")
     page.click("#clearFilters")
-    assert page.locator("article").count() == 344
+    assert page.locator("article").count() == 351
     page.select_option("#year", "2026")
     assert page.locator("article").count() == 20
     for alias, title in (("低熵体朋友", "低熵体朋友／低熵体"), ("厉娜体", "画地为牢文学／厉娜体／我画地为牢啊厉娜")):
