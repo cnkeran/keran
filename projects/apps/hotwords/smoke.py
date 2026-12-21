@@ -24,7 +24,7 @@ def check(page, url, offline):
     assert page.evaluate("""archive.length===340 && additions.length===72 &&
         additions.every(w=>lookup.has(w.name)) && archive.filter(w=>w.supplement).length===60 &&
         new Set(archive.map(w=>w.id)).size===340 &&
-        new Set(archive.flatMap(w=>w.refs.map(r=>r[1]))).size===398 &&
+        new Set(archive.flatMap(w=>w.refs.map(r=>r[1]))).size===403 &&
         archive.filter(w=>w.status==="candidate").map(w=>w.id).join() === "W326" &&
         archive.every(w=>!w.alsoYears || (w.alsoYears.every(y=>Number.isInteger(y) && y>w.year) &&
           new Set(w.alsoYears).size===w.alsoYears.length)) &&
@@ -45,6 +45,12 @@ def check(page, url, offline):
         dismiss();
         return true;
     }""") is True
+    for word_id, source_count in (("W204", 3), ("W205", 4)):
+        page.fill("#query", word_id)
+        page.locator(".open").click()
+        assert "2025年" in page.inner_text("#spread")
+        assert page.locator("#refs a").count() == source_count
+        page.click("#close")
     for term, early, spread in (
         ("W009", "2009年末", "2010年初"),
         ("W325", "2023年", "2025–2026年"),
