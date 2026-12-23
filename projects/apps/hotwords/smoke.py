@@ -24,7 +24,7 @@ def check(page, url, offline):
     assert page.evaluate("""archive.length===342 && additions.length===72 &&
         additions.every(w=>lookup.has(w.name)) && archive.filter(w=>w.supplement).length===60 &&
         new Set(archive.map(w=>w.id)).size===342 &&
-        new Set(archive.flatMap(w=>w.refs.map(r=>r[1]))).size===411 &&
+        new Set(archive.flatMap(w=>w.refs.map(r=>r[1]))).size===415 &&
         archive.filter(w=>w.status==="candidate").map(w=>w.id).join() === "W326" &&
         archive.every(w=>!w.alsoYears || (w.alsoYears.every(y=>Number.isInteger(y) && y>w.year) &&
           new Set(w.alsoYears).size===w.alsoYears.length)) &&
@@ -136,6 +136,19 @@ def check(page, url, offline):
             assert page.evaluate("(y)=>!words.some(w=>w.status!=='candidate'&&w.year===Number(y))", old)
         page.select_option("#year", "")
         assert page.evaluate("([name,id])=>lookup.get(name)===lookup.get(id) && readList([name,id]).every(k=>k===name)", [term, word_id])
+    # Later popularity does not change the canonical year or the saved key.
+    for wid, term, year, later, count in (("W193", "爱你老己", "2025", "2026", 5), ("W327", "幸福者退让", "2024", "2026", 5)):
+        page.fill("#query", wid)
+        page.select_option("#year", year)
+        assert page.locator(".word").count() == 1
+        assert term in page.locator(".word").first.inner_text()
+        page.locator(".open").click()
+        assert page.locator("#refs a").count() == count
+        assert "2026年" in page.inner_text("#spread")
+        page.click("#close")
+        page.select_option("#year", later)
+        assert page.locator("article").count() == 0
+        page.select_option("#year", "")
     # New historical terms must be discoverable under their single archive year.
     for term, word_id, year in (('顶', 'W334', '2004'), ('马甲', 'W335', '2005'), ('555', 'W336', '2005'), ('斑竹', 'W337', '2002'), ('山寨', 'W338', '2008'), ('菜鸟', 'W339', '2002'), ('AI泔水', 'W340', '2025')):
         page.fill("#query", term)
