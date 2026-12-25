@@ -16,15 +16,15 @@ def check(page, url, offline):
     else:
         page.goto(url)
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
-    assert page.locator("article").count() == 354
+    assert page.locator("article").count() == 356
     assert page.evaluate("""[...document.querySelectorAll('article .tag')].every(
         badge => /^20[0-2][0-9] 年$/.test(badge.textContent) && badge.title === '归档年份')""")
     assert page.evaluate("""new Set(words.map(w=>w.name)).size===words.length &&
         words.every(w=>w.py && w.year && w.sense && w.usage && w.topic && w.sentence)""")
-    assert page.evaluate("""archive.length===343 && additions.length===72 &&
+    assert page.evaluate("""archive.length===345 && additions.length===72 &&
         additions.every(w=>lookup.has(w.name)) && archive.filter(w=>w.supplement).length===60 &&
-        new Set(archive.map(w=>w.id)).size===343 &&
-        new Set(archive.flatMap(w=>w.refs.map(r=>r[1]))).size===421 &&
+        new Set(archive.map(w=>w.id)).size===345 &&
+        new Set(archive.flatMap(w=>w.refs.map(r=>r[1]))).size===429 &&
         archive.filter(w=>w.status==="candidate").map(w=>w.id).join() === "W326" &&
         archive.every(w=>!w.alsoYears || (w.alsoYears.every(y=>Number.isInteger(y) && y>w.year) &&
           new Set(w.alsoYears).size===w.alsoYears.length)) &&
@@ -157,7 +157,7 @@ def check(page, url, offline):
         assert page.locator(".word").filter(has_text=term).count() >= 1
         page.select_option("#year", "")
     # A new archive term must be searchable by title and romanization, with an intact deep link.
-    for term, py, wid in (("低模人生", "di mo ren sheng", "W341"), ("你只是怕了", "ni zhi shi pa le", "W342"), ("懂你意思", "dong ni yi si", "W343")):
+    for term, py, wid, count in (("低模人生", "di mo ren sheng", "W341", 3), ("你只是怕了", "ni zhi shi pa le", "W342", 3), ("懂你意思", "dong ni yi si", "W343", 6), ("嘉豪", "jia hao", "W344", 3), ("青梅牛马", "qing mei niu ma", "W345", 2)):
         page.select_option("#year", "2026")
         for q in (term, py, wid):
             page.fill("#query", q)
@@ -166,7 +166,9 @@ def check(page, url, offline):
         page.locator(".open").click()
         if not offline:
             assert page.evaluate("location.hash") == "#" + wid
-        assert page.locator("#refs a").count() == 3
+        assert page.locator("#refs a").count() == count
+        if wid == "W343":
+            assert "2023年7月" in page.inner_text("#origin") and "原弹幕画面尚未复核" in page.inner_text("#origin")
         page.click("#close")
         page.select_option("#year", "2025")
         assert page.locator("article").count() == 0
@@ -223,9 +225,9 @@ def check(page, url, offline):
     page.fill("#query", "abc123")
     assert page.is_visible("#reset") and page.is_disabled("#random")
     page.click("#clearFilters")
-    assert page.locator("article").count() == 354
+    assert page.locator("article").count() == 356
     page.select_option("#year", "2026")
-    assert page.locator("article").count() == 23
+    assert page.locator("article").count() == 25
     for alias, title in (("低熵体朋友", "低熵体朋友／低熵体"), ("厉娜体", "画地为牢文学／厉娜体／我画地为牢啊厉娜")):
         page.fill("#query", alias)
         assert page.locator(".word").all_text_contents() == [title]
